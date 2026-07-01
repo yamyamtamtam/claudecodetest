@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如月駅シミュレーター</title>
+<meta name="description" content="不可解な無人駅からの生還を目指す、ブラウザ完結のテキストアドベンチャー">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="crt">
+  <header>
+    <h1>如月駅 シミュレーター</h1>
+    <p class="subtitle">- 深夜のローカル線、あなたはどこまで戻れるか -</p>
+  </header>
+
+  <div id="hud">
+    <div class="stat">
+      <span class="label">バッテリー</span>
+      <div class="bar"><div id="battery-bar" class="bar-fill"></div></div>
+      <span id="battery-value">100%</span>
+    </div>
+    <div class="stat">
+      <span class="label">SNS投稿</span>
+      <span id="post-count">0 件</span>
+    </div>
+  </div>
+
+  <main id="game">
+    <div id="story-text"></div>
+    <div id="choices"></div>
+  </main>
+
+  <footer>
+    <p>この作品はインターネット上の都市伝説「きさらぎ駅」に着想を得たフィクションです。実在の路線・駅とは関係ありません。</p>
+  </footer>
+</div>
+<script src="js/story.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
