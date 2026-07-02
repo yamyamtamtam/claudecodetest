@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>如月駅シミュレーター</title>
 <meta name="description" content="不可解な無人駅からの生還を目指す、ブラウザ完結のテキストアドベンチャー">
-<meta name="theme-color" content="#0a0c0f">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070c'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%237dffb8' font-family='serif'%3E%E5%A6%82%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-scene="title" data-noise="0">
+<div class="backdrop" aria-hidden="true"></div>
 <div class="crt-overlay" aria-hidden="true"></div>
+<div class="noise-overlay" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 
 <div class="frame">
@@ -17,8 +20,15 @@
   <!-- タイトル画面 -->
   <section id="title-screen">
     <header class="title-header">
-      <p class="station-sign" aria-hidden="true">きさらぎ</p>
-      <h1 class="glitch" data-text="如月駅">如月駅</h1>
+      <div class="station-board">
+        <p class="station-sign" aria-hidden="true">きさらぎ</p>
+        <h1 class="glitch" data-text="如月駅">如月駅</h1>
+        <p class="station-romaji" aria-hidden="true">Kisaragi Sta.</p>
+        <div class="board-strip" aria-hidden="true">
+          <span class="board-neighbor">◀ ？？？？</span>
+          <span class="board-neighbor">？？？？ ▶</span>
+        </div>
+      </div>
       <p class="title-sub">シミュレーター</p>
       <p class="subtitle">- 深夜のローカル線、あなたはどこまで戻れるか -</p>
     </header>

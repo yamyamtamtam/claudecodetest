@@ -9,6 +9,27 @@
     postCount: 0
   };
 
+  // ノードID → 背景シーン（CSS の body[data-scene] に対応）
+  const SCENE_MAP = {
+    start: "train",
+    train_ride: "train",
+    kisaragi_arrival: "station",
+    explore_choice: "station",
+    wait_platform: "station",
+    wait_platform_2: "station",
+    station_building: "building",
+    tracks_walk: "tracks",
+    tracks_walk_2: "tracks",
+    festival_encounter: "festival",
+    festival_bad_end: "festival",
+    tunnel_bad_end: "tunnel",
+    retreat_path: "crossing",
+    taxi_bad_end: "crossing",
+    normal_good_end: "dawn-good",
+    true_good_end: "dawn-true",
+    lost_bad_end: "dark"
+  };
+
   // STORY からエンディング一覧を定義順に抽出（記録画面の並び順として使う）
   const ENDINGS = Object.keys(STORY)
     .map((key) => STORY[key])
@@ -112,21 +133,40 @@
       guard += 1;
       if (guard > 20) throw new Error("story graph resolution did not terminate: " + id);
     }
-    return node;
+    return { id: id, node: node };
   }
 
   function escapeHtml(str) {
     return str
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // 背景シーンとエンディングトーンを body の data 属性へ反映する
+  function setScene(nodeId, node) {
+    document.body.dataset.scene = SCENE_MAP[nodeId] || "station";
+    if (node.ending) {
+      document.body.dataset.ending = node.ending;
+    } else {
+      delete document.body.dataset.ending;
+    }
   }
 
   function updateHUD() {
     batteryBar.style.width = state.battery + "%";
-    batteryBar.classList.toggle("low", state.battery <= 20);
+    batteryBar.classList.toggle("mid", state.battery <= 50 && state.battery > 25);
+    batteryBar.classList.toggle("low", state.battery <= 25);
     batteryValue.textContent = state.battery + "%";
     postCountEl.textContent = "投稿 " + state.postCount;
+
+    // バッテリー残量が減るほど画面のノイズ・グリッチが強まる
+    let noise = 0;
+    if (state.battery <= 10) noise = 3;
+    else if (state.battery <= 30) noise = 2;
+    else if (state.battery <= 60) noise = 1;
+    document.body.dataset.noise = String(noise);
   }
 
   // ---------- タイプライター演出 ----------
@@ -191,8 +231,8 @@
 
   function renderEnding(node) {
     saveRecord(node.endingId);
-    const titleClass = node.ending === "bad" ? "ending-title bad" : "ending-title";
-    const prefix = `<span class="${titleClass}">${escapeHtml(node.endingTitle)}</span>`;
+    const title = escapeHtml(node.endingTitle);
+    const prefix = `<span class="ending-title ${node.ending}" data-text="${title}">${title}</span>`;
     choicesEl.innerHTML = "";
     typeText(node.text, prefix, () => {
       renderChoiceButtons([
@@ -231,10 +271,12 @@
   }
 
   function goTo(id) {
-    const node = resolveNode(id);
+    const resolved = resolveNode(id);
+    const node = resolved.node;
     if (node.battery || node.effect) {
       applyEffect(node.effect, node.battery);
     }
+    setScene(resolved.id, node);
     updateHUD();
     if (node.ending) {
       renderEnding(node);
@@ -249,6 +291,9 @@
     stopTyping();
     playScreen.hidden = true;
     titleScreen.hidden = false;
+    document.body.dataset.scene = "title";
+    document.body.dataset.noise = "0";
+    delete document.body.dataset.ending;
     renderCollection();
   }
 
