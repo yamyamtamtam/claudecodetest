@@ -5,36 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>如月駅シミュレーター</title>
 <meta name="description" content="不可解な無人駅からの生還を目指す、ブラウザ完結のテキストアドベンチャー">
+<meta name="theme-color" content="#0a0c0f">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="crt">
-  <header>
-    <h1>如月駅 シミュレーター</h1>
-    <p class="subtitle">- 深夜のローカル線、あなたはどこまで戻れるか -</p>
-  </header>
+<div class="crt-overlay" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
 
-  <div id="hud">
-    <div class="stat">
-      <span class="label">バッテリー</span>
-      <div class="bar"><div id="battery-bar" class="bar-fill"></div></div>
-      <span id="battery-value">100%</span>
-    </div>
-    <div class="stat">
-      <span class="label">SNS投稿</span>
-      <span id="post-count">0 件</span>
-    </div>
-  </div>
+<div class="frame">
 
-  <main id="game">
-    <div id="story-text"></div>
-    <div id="choices"></div>
-  </main>
+  <!-- タイトル画面 -->
+  <section id="title-screen">
+    <header class="title-header">
+      <p class="station-sign" aria-hidden="true">きさらぎ</p>
+      <h1 class="glitch" data-text="如月駅">如月駅</h1>
+      <p class="title-sub">シミュレーター</p>
+      <p class="subtitle">- 深夜のローカル線、あなたはどこまで戻れるか -</p>
+    </header>
+
+    <div class="title-actions">
+      <button id="start-btn" class="choice start-btn">乗車する</button>
+      <p class="press-hint blink">Enter でも開始できます</p>
+    </div>
+
+    <section class="collection" aria-label="到達したエンディングの記録">
+      <h2 class="collection-title">─ 記録 <span id="collection-count">0/0</span> ─</h2>
+      <ul id="collection-list" class="collection-list"></ul>
+      <button id="clear-records-btn" class="text-btn" hidden>記録を消去する</button>
+    </section>
+  </section>
+
+  <!-- プレイ画面 -->
+  <section id="play-screen" hidden>
+    <div class="topbar">
+      <span class="topbar-station" aria-hidden="true">如月駅</span>
+      <div id="hud">
+        <div class="stat" title="スマートフォンのバッテリー残量">
+          <span class="label">🔋</span>
+          <div class="bar"><div id="battery-bar" class="bar-fill"></div></div>
+          <span id="battery-value">100%</span>
+        </div>
+        <div class="stat" title="SNSへの投稿数">
+          <span class="label">📱</span>
+          <span id="post-count">投稿 0</span>
+        </div>
+      </div>
+    </div>
+
+    <main id="game">
+      <div id="scene">
+        <div id="story-text" aria-live="polite"></div>
+        <div id="choices"></div>
+      </div>
+    </main>
+
+    <p class="key-hint">数字キーで選択 ／ Enter・クリックで文章送り</p>
+  </section>
 
   <footer>
     <p>この作品はインターネット上の都市伝説「きさらぎ駅」に着想を得たフィクションです。実在の路線・駅とは関係ありません。</p>
   </footer>
 </div>
+
 <script src="js/story.js"></script>
 <script src="js/game.js"></script>
 </body>

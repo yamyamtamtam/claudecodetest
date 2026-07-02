@@ -1,8 +1,10 @@
 :root {
-  --bg: #0a0c0f;
+  --bg: #07090b;
   --panel: #12161b;
+  --panel-2: #171d23;
   --text: #d8e0e0;
   --accent: #6fffb0;
+  --accent-dim: #3f8f68;
   --danger: #ff5c5c;
   --dim: #5a6470;
   --border: #263038;
@@ -19,25 +21,123 @@ html, body {
   min-height: 100vh;
 }
 
-.crt {
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ---------- 画面全体の演出 ---------- */
+
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.035) 0px,
+    rgba(255, 255, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  animation: flicker 6.5s infinite;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@keyframes flicker {
+  0%, 96%, 100% { opacity: 1; }
+  97% { opacity: 0.85; }
+  98% { opacity: 1; }
+  99% { opacity: 0.9; }
+}
+
+.frame {
+  position: relative;
+  z-index: 1;
   max-width: 720px;
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
 
-header {
+/* ---------- タイトル画面 ---------- */
+
+#title-screen {
   text-align: center;
+  padding: 32px 0 8px;
+  animation: fadeIn 0.6s ease;
+}
+
+.title-header {
   border-bottom: 1px solid var(--border);
-  padding-bottom: 16px;
-  margin-bottom: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+
+.station-sign {
+  color: var(--dim);
+  letter-spacing: 0.4em;
+  font-size: 0.8rem;
+  margin: 0 0 8px;
 }
 
 h1 {
-  font-size: 1.6rem;
-  letter-spacing: 0.15em;
+  font-size: 2rem;
+  letter-spacing: 0.2em;
   color: var(--accent);
   text-shadow: 0 0 8px rgba(111, 255, 176, 0.35);
-  margin: 0 0 6px;
+  margin: 0;
+}
+
+.glitch {
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  color: var(--accent);
+  background: var(--bg);
+  clip-path: inset(0 0 0 0);
+}
+
+.glitch::before {
+  color: var(--danger);
+  animation: glitch-shift 4.2s infinite linear;
+  opacity: 0.7;
+}
+
+.glitch::after {
+  color: #6fd9ff;
+  animation: glitch-shift 3.1s infinite linear reverse;
+  opacity: 0.6;
+}
+
+@keyframes glitch-shift {
+  0%, 89%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  90% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, 1px); }
+  92% { clip-path: inset(40% 0 20% 0); transform: translate(2px, -1px); }
+  94% { clip-path: inset(70% 0 5% 0); transform: translate(-1px, 0); }
+  96% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+}
+
+.title-sub {
+  color: var(--dim);
+  letter-spacing: 0.3em;
+  font-size: 0.85rem;
+  margin: 8px 0 4px;
 }
 
 .subtitle {
@@ -46,31 +146,172 @@ h1 {
   margin: 0;
 }
 
+.title-actions {
+  margin-bottom: 32px;
+}
+
+button.start-btn {
+  display: inline-block;
+  width: auto;
+  min-width: 220px;
+  text-align: center;
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  padding: 14px 28px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button.start-btn:hover {
+  background: rgba(111, 255, 176, 0.08);
+}
+
+.press-hint {
+  color: var(--dim);
+  font-size: 0.75rem;
+  margin-top: 12px;
+}
+
+.blink {
+  animation: blink 1.6s steps(1) infinite;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+/* ---------- 記録（コレクション） ---------- */
+
+.collection {
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+
+.collection-title {
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  margin: 0 0 12px;
+  font-weight: normal;
+}
+
+#collection-count {
+  color: var(--accent);
+}
+
+.collection-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.collection-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+
+.collection-list li.locked {
+  color: var(--dim);
+}
+
+.collection-list li.unlocked.ending-good,
+.collection-list li.unlocked.ending-true {
+  color: var(--accent);
+}
+
+.collection-list li.unlocked.ending-bad {
+  color: var(--danger);
+}
+
+.collection-list .mark {
+  width: 1.2em;
+  text-align: center;
+}
+
+button.text-btn {
+  display: block;
+  margin: 4px auto 0;
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+}
+
+button.text-btn[hidden] {
+  display: none;
+}
+
+button.text-btn:hover {
+  color: var(--danger);
+}
+
+/* ---------- プレイ画面 ---------- */
+
+#play-screen {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.topbar-station {
+  color: var(--dim);
+  letter-spacing: 0.15em;
+  font-size: 0.85rem;
+}
+
 #hud {
   display: flex;
-  gap: 24px;
+  gap: 20px;
   flex-wrap: wrap;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
+  padding: 10px 14px;
   font-size: 0.85rem;
 }
 
 .stat {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.label {
-  color: var(--dim);
-  min-width: 5.5em;
+.stat .label {
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .bar {
-  width: 120px;
+  width: 100px;
   height: 10px;
   background: #1c232a;
   border: 1px solid var(--border);
@@ -94,7 +335,11 @@ main#game {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 20px;
-  min-height: 260px;
+  min-height: 280px;
+}
+
+#scene {
+  animation: fadeIn 0.35s ease;
 }
 
 #story-text {
@@ -103,6 +348,14 @@ main#game {
   font-size: 1rem;
   margin-bottom: 20px;
   min-height: 120px;
+  cursor: default;
+}
+
+#story-text .typing-cursor {
+  display: inline-block;
+  width: 0.55em;
+  color: var(--accent);
+  animation: blink 0.9s steps(1) infinite;
 }
 
 #story-text .ending-title {
@@ -124,7 +377,7 @@ main#game {
 }
 
 button.choice {
-  background: #171d23;
+  background: var(--panel-2);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -133,12 +386,36 @@ button.choice {
   font-family: inherit;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  opacity: 0;
+  animation: choiceIn 0.35s ease forwards;
+}
+
+button.choice:nth-of-type(1) { animation-delay: 0.05s; }
+button.choice:nth-of-type(2) { animation-delay: 0.15s; }
+button.choice:nth-of-type(3) { animation-delay: 0.25s; }
+button.choice:nth-of-type(4) { animation-delay: 0.35s; }
+
+@keyframes choiceIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+button.choice .key-num {
+  display: inline-block;
+  min-width: 1.4em;
+  color: var(--dim);
+  margin-right: 6px;
 }
 
 button.choice:hover {
   border-color: var(--accent);
   background: #1b232a;
+  transform: translateX(2px);
+}
+
+button.choice:hover .key-num {
+  color: var(--accent);
 }
 
 button.choice:disabled {
@@ -146,10 +423,17 @@ button.choice:disabled {
   cursor: not-allowed;
 }
 
-button.restart {
-  margin-top: 8px;
+button.restart,
+button.to-title {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.key-hint {
+  text-align: center;
+  color: var(--dim);
+  font-size: 0.72rem;
+  margin: 12px 0 0;
 }
 
 footer {
@@ -158,4 +442,15 @@ footer {
   font-size: 0.72rem;
   margin-top: 24px;
   line-height: 1.6;
+}
+
+/* ---------- レスポンシブ ---------- */
+
+@media (max-width: 480px) {
+  .frame { padding: 16px 12px 32px; }
+  h1 { font-size: 1.5rem; }
+  #hud { gap: 12px; font-size: 0.78rem; }
+  .bar { width: 72px; }
+  main#game { padding: 14px; }
+  button.start-btn { min-width: 0; width: 100%; }
 }
